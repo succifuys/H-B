@@ -1,23 +1,53 @@
-using UnityEngine;
+рusing UnityEngine;
+using TMPro;
 
-public class Bullet : MonoBehaviour
+public class Shooting : MonoBehaviour
 {
-    [SerializeField] private float force = 500f;
-    [SerializeField] private float lifetime = 10f;
-    [SerializeField] private AudioClip shotSound;
+    [SerializeField] private GameObject bulletPrefab;
+    [SerializeField] private Transform muzzle;
+
+    [SerializeField] private int ammo = 1000;
+    [SerializeField] private float fireInterval = 0.1f;
+
+    [SerializeField] private TMP_Text ammoText;
+
+    private float nextFireTime = 0f;
 
     private void Start()
     {
-        Rigidbody2D rb = GetComponent<Rigidbody2D>();
+        UpdateAmmo();
+    }
 
-        rb.AddForce(Vector2.right * force);
+    private void Update()
+    {
+        if (GameManager.GameEnded)
+            return;
 
-        if (shotSound != null)
+        if (Input.GetKey(KeyCode.Space)
+            && Time.time >= nextFireTime
+            && ammo > 0)
         {
-            AudioSource.PlayClipAtPoint(
-                shotSound, transform.position);
+            Fire();
         }
+    }
 
-        Destroy(gameObject, lifetime);
+    private void Fire()
+    {
+        Instantiate(
+            bulletPrefab,
+            muzzle.position,
+            Quaternion.identity
+        );
+
+        ammo--;
+
+        nextFireTime = Time.time + fireInterval;
+
+        UpdateAmmo();
+    }
+
+    private void UpdateAmmo()
+    {
+        ammoText.text = "Ammo: " + ammo;
     }
 }
